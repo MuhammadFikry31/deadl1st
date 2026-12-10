@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>deadl1st OPS - Arcade Run & Gun</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="arcade-cabinet">
+        <div class="cabinet-header">
+            <span class="blink">INSERT COIN</span>
+            <h1>deadl1st OPS</h1>
+            <div class="header-actions">
+                <button id="music-toggle" class="music-toggle" type="button" aria-label="Matikan musik" title="Musik: aktif">♫ ON</button>
+                <button id="settings-btn" class="settings-btn" type="button" aria-label="Buka pengaturan" title="Pengaturan">⚙ SETTING</button>
+                <span id="high-score-display">HI-SCORE: 00000</span>
+            </div>
+        </div>
+
+        <div class="screen-bezel">
+            <div class="crt-overlay"></div>
+
+            <div class="hud">
+                <div class="hud-box">
+                    <div class="hud-label">STAGE / DIFF</div>
+                    <div id="stage-info" class="hud-value stage-text">LVL 1/10 • NORMAL</div>
+                </div>
+                <div class="hud-box">
+                    <div class="hud-label">1UP SCORE</div>
+                    <div id="score" class="hud-value">00000</div>
+                </div>
+                <div class="hud-box">
+                    <div class="hud-label">TIME</div>
+                    <div id="timer" class="hud-value timer-text">99</div>
+                </div>
+                <div class="hud-box">
+                    <div class="hud-label">ARMS / AMMO</div>
+                    <div id="weapon" class="hud-value weapon-text">PISTOL [12/12]</div>
+                </div>
+                <div class="hud-box">
+                <div class="hud-label">HP • MED <span id="healing-info">2</span></div>
+                    <div class="bar-bg">
+                        <div id="hp-bar" class="hp-bar-fill"></div>
+                    </div>
+                    <div class="bar-bg">
+                        <div id="guard-bar" class="guard-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <canvas id="gameCanvas" width="800" height="450"></canvas>
+
+            <div id="overlay-screen" class="overlay">
+                <h2 id="overlay-title">MISSION START!</h2>
+                <p id="overlay-subtitle">10 Level Perang • Hadapi Dr. Octolontol di Level 10!</p>
+
+                <div class="select-row">
+                    <div class="select-group">
+                        <span class="select-label">KESULITAN:</span>
+                        <div class="btn-group" id="difficulty-group">
+                            <button type="button" class="opt-btn" data-diff="EASY">EASY</button>
+                            <button type="button" class="opt-btn active" data-diff="NORMAL">NORMAL</button>
+                            <button type="button" class="opt-btn" data-diff="HARD">HARD</button>
+                        </div>
+                    </div>
+
+                    <div class="select-group">
+                        <span class="select-label">MULAI LEVEL:</span>
+                        <select id="start-level-select" class="level-select">
+                            <option value="1">LEVEL 1</option>
+                            <option value="2">LEVEL 2</option>
+                            <option value="3">LEVEL 3</option>
+                            <option value="4">LEVEL 4</option>
+                            <option value="5">LEVEL 5</option>
+                            <option value="6">LEVEL 6</option>
+                            <option value="7">LEVEL 7</option>
+                            <option value="8">LEVEL 8</option>
+                            <option value="9">LEVEL 9</option>
+                            <option value="10">LEVEL 10 (DR. OCTOLONTOL)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="controls-guide">
+                    <span id="guide-left-right">[A / D] atau [← / →] : Jalan</span>
+                    <span id="guide-jump">[W] atau [↑] : Lompat &amp; Double Jump</span>
+                    <span id="guide-guard">[S] atau [↓] : Tahan Serangan (Parry!)</span>
+                    <span id="guide-shoot">[J] atau [SPACE] : Tembak</span>
+                    <span id="guide-grenade">[K] atau [G] : Granat</span>
+                    <span id="guide-helicopter">[E] : Naik/Turun Helikopter</span>
+                    <span id="guide-heal">[H] : Healing +35 HP</span>
+                </div>
+                <button id="start-btn" class="arcade-btn" type="button">PRESS START</button>
+            </div>
+
+            <div id="settings-panel" class="settings-panel hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+                <div class="settings-card">
+                    <h2 id="settings-title">PENGATURAN</h2>
+
+                    <div class="settings-section">
+                        <label for="volume-slider">VOLUME MUSIK &amp; EFEK</label>
+                        <div class="volume-row">
+                            <input id="volume-slider" type="range" min="0" max="100" value="70">
+                            <output id="volume-output">70%</output>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <span class="settings-label">KEYBIND</span>
+                        <div class="keybind-grid">
+                            <div class="keybind-row"><span>Kiri</span><button type="button" class="keybind-btn" data-action="left">A</button></div>
+                            <div class="keybind-row"><span>Kanan</span><button type="button" class="keybind-btn" data-action="right">D</button></div>
+                            <div class="keybind-row"><span>Lompat</span><button type="button" class="keybind-btn" data-action="jump">W</button></div>
+                            <div class="keybind-row"><span>Guard / Parry</span><button type="button" class="keybind-btn" data-action="guard">S</button></div>
+                            <div class="keybind-row"><span>Tembak</span><button type="button" class="keybind-btn" data-action="shoot">J</button></div>
+                            <div class="keybind-row"><span>Granat</span><button type="button" class="keybind-btn" data-action="grenade">K</button></div>
+                            <div class="keybind-row"><span>Helikopter</span><button type="button" class="keybind-btn" data-action="helicopter">E</button></div>
+                            <div class="keybind-row"><span>Healing</span><button type="button" class="keybind-btn" data-action="heal">H</button></div>
+                        </div>
+                        <p id="keybind-status" class="keybind-status">Tekan sebuah tombol untuk mengubah keybind.</p>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button id="reset-settings-btn" class="settings-action-btn" type="button">RESET SETTING</button>
+                        <button id="reset-game-btn" class="settings-action-btn danger" type="button">RESET GAME</button>
+                        <button id="menu-btn" class="settings-action-btn" type="button">MENU UTAMA</button>
+                        <button id="close-settings-btn" class="settings-action-btn primary" type="button">TUTUP</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="cabinet-footer" class="cabinet-footer">
+            [A/D] JALAN • [W/↑] LOMPAT • [S/↓] TAHAN/PARRY • [E] HELIKOPTER • [SPACE/J] TEMBAK • [G/K] GRANAT • [H] HEAL • TEMBAK DEKAT = KATANA
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
