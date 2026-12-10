@@ -44,14 +44,28 @@ Game ini dibuat dan dikembangkan oleh **Muhammad Fikry Auladi Insani**.
 
 ## Cara Bermain
 
-1. Buka halaman utama game.
-2. Pilih tingkat kesulitan.
-3. Pilih level awal.
-4. Tekan tombol **PRESS START**.
-5. Gerakkan pemain, menghindar dari serangan, dan gunakan senjata untuk mengalahkan musuh.
-6. Kelilingi arena dan kumpulkan crate untuk memulihkan HP atau mendapatkan SMG.
-7. Kalahkan mini boss di akhir setiap stage.
-8. Di stage terakhir, kalahkan **Dr. Octolontol** untuk menyelesaikan permainan.
+1. Baca prologue pembuka yang menjelaskan serangan Dr. Octolontol dan tujuan operasi.
+2. Lewati prologue atau lanjutkan ke layar pemilihan misi.
+3. Pilih tingkat kesulitan.
+4. Pilih level awal.
+5. Tekan tombol **PRESS START**.
+6. Gerakkan pemain, menghindar dari serangan, dan gunakan senjata untuk mengalahkan musuh.
+7. Kelilingi arena dan kumpulkan crate untuk memulihkan HP atau mendapatkan SMG.
+8. Kalahkan mini boss di akhir setiap stage.
+9. Di stage terakhir, kalahkan **Dr. Octolontol** untuk menyelesaikan operasi.
+
+## Prologue dan Tujuan Cerita
+
+Saat game dibuka, layar prologue memperkenalkan latar kota yang diserang, ancaman Proyek KHAOS milik Dr. Octolontol, serta tujuan pemain untuk menembus sepuluh sektor.
+
+Prologue terdiri atas empat layar narasi:
+
+- Kehancuran kota dan hilangnya jalur komunikasi.
+- Ancaman mesin KHAOS yang dapat menghancurkan pertahanan kota.
+- Perintah operasi bagi pemain sebagai garis depan terakhir.
+- Tujuan akhir untuk menghancurkan Dr. Octolontol di Level 10.
+
+Pemain dapat menekan tombol **LANJUTKAN**, **MASUK KE MISI**, atau **LEWATI**. Tombol **Enter** dan panah kanan juga dapat digunakan untuk maju.
 
 ---
 

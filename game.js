@@ -13,6 +13,14 @@ const overlay = document.getElementById('overlay-screen');
 const overlayTitle = document.getElementById('overlay-title');
 const overlaySubtitle = document.getElementById('overlay-subtitle');
 const startBtn = document.getElementById('start-btn');
+const prologueScreen = document.getElementById('prologue-screen');
+const prologueEyebrow = document.getElementById('prologue-eyebrow');
+const prologueTitle = document.getElementById('prologue-title');
+const prologueText = document.getElementById('prologue-text');
+const prologueObjective = document.getElementById('prologue-objective');
+const prologueProgress = document.getElementById('prologue-progress');
+const prologueNextBtn = document.getElementById('prologue-next-btn');
+const prologueSkipBtn = document.getElementById('prologue-skip-btn');
 const musicToggle = document.getElementById('music-toggle');
 const settingsBtn = document.getElementById('settings-btn');
 const settingsPanel = document.getElementById('settings-panel');
@@ -290,9 +298,42 @@ const DEFAULT_KEYBINDS = {
 
 let keybinds = { ...DEFAULT_KEYBINDS };
 
+const PROLOGUE_SLIDES = [
+    {
+        eyebrow: 'OPERASI GAGAL — 03:14 PAGI',
+        title: 'KOTA TANPA ESAOK',
+        text: 'Setelah serangan mendadak, wilayah pesisir berubah menjadi zona terlarang. Sinyal militer hilang satu per satu, dan satu-satunya pesan yang tersisa berisi nama yang sama: OCTOLONTOL.',
+        objective: 'Selamatkan sisa pasukan yang terjebak di jalur evakuasi.',
+        objectiveLabel: 'TUJUAN SEKARANG'
+    },
+    {
+        eyebrow: 'DOKUMEN RAHASIA — KHAOS',
+        title: 'MESIN YANG AKAN MEMAKAN HARI ESOK',
+        text: 'Dr. Octolontol telah menyempurnakan Proyek KHAOS, senjata yang mampu menghentikan seluruh pertahanan kota. Jika mesin itu menyala, tidak akan ada garda depan berikutnya.',
+        objective: 'Hancurkan sistem KHAOS sebelum hitungan akhir habis.',
+        objectiveLabel: 'ANCAMAN UTAMA'
+    },
+    {
+        eyebrow: 'PERINTAH MARKAS — OPERASI DEADL1ST',
+        title: 'KAMU ADALAH GARIS TERDEPAN',
+        text: 'Pemindahan pasukan terakhir telah gagal. Kamu, satu-satunya pejuang yang berhasil menembus blokade, harus melewati sepuluh sektor dan menghancurkan pasukan musuh dari segala arah.',
+        objective: 'Tembus setiap zona. Temukan senjata. Lindungi nyawamu.',
+        objectiveLabel: 'MISI PEJUANG'
+    },
+    {
+        eyebrow: 'SEBELUM KONVOI BERGERAK',
+        title: 'TIDAK ADA PENARIKAN DIRI',
+        text: 'Dr. Octolontol menunggu di istananya, dikelilingi mesin perang dan milisi terbaiknya. Jalur ini akan diingat sebagai hari satu orang berdiri melawan kehancuran.',
+        objective: 'Masuki Level 1 dan akhiri operasi di Level 10.',
+        objectiveLabel: 'TUJUAN AKHIR'
+    }
+];
+
+let prologueIndex = 0;
+
 let currentDifficulty = 'NORMAL';
 let currentLevel = 1;
-let gameState = 'START';
+let gameState = 'PROLOGUE';
 let stateBeforeSettings = 'START';
 let score = 0;
 let highScore = 0;
@@ -476,6 +517,72 @@ function saveSettings() {
     } catch (_) {}
 }
 
+function showPrologueSlide(index) {
+    prologueIndex = Math.max(0, Math.min(PROLOGUE_SLIDES.length - 1, index));
+    const slide = PROLOGUE_SLIDES[prologueIndex];
+    if (prologueEyebrow) prologueEyebrow.textContent = slide.eyebrow;
+    if (prologueTitle) prologueTitle.textContent = slide.title;
+    if (prologueText) {
+        prologueText.textContent = slide.text;
+        prologueText.classList.remove('fade-in');
+        void prologueText.offsetWidth;
+        prologueText.classList.add('fade-in');
+    }
+    if (prologueObjective) {
+        prologueObjective.querySelector('span').textContent = slide.objectiveLabel;
+        prologueObjective.querySelector('strong').textContent = slide.objective;
+    }
+    if (prologueProgress) {
+        [...prologueProgress.children].forEach((dot, dotIndex) => {
+            dot.classList.toggle('active', dotIndex <= prologueIndex);
+        });
+    }
+    if (prologueNextBtn) {
+        prologueNextBtn.textContent = prologueIndex === PROLOGUE_SLIDES.length - 1
+            ? 'MASUK KE MISI'
+            : 'LANJUTKAN';
+    }
+}
+
+function finishPrologue() {
+    if (prologueScreen) prologueScreen.classList.add('hidden');
+    if (overlay) overlay.classList.remove('hidden');
+    gameState = 'START';
+    if (overlayTitle) {
+        overlayTitle.textContent = 'MISSION START!';
+        overlayTitle.style.color = '#f1c40f';
+    }
+    if (overlaySubtitle) {
+        overlaySubtitle.textContent = '10 Level Perang • Hancurkan Pasukan Octolontol dan Selamatkan Kota!';
+    }
+    if (startBtn) startBtn.textContent = 'PRESS START';
+}
+
+if (prologueNextBtn) {
+    prologueNextBtn.addEventListener('click', () => {
+        if (prologueIndex < PROLOGUE_SLIDES.length - 1) {
+            showPrologueSlide(prologueIndex + 1);
+        } else {
+            finishPrologue();
+        }
+    });
+}
+
+if (prologueSkipBtn) {
+    prologueSkipBtn.addEventListener('click', finishPrologue);
+}
+
+window.addEventListener('keydown', event => {
+    if (gameState === 'PROLOGUE' && (event.code === 'Enter' || event.code === 'ArrowRight')) {
+        event.preventDefault();
+        if (prologueIndex < PROLOGUE_SLIDES.length - 1) {
+            showPrologueSlide(prologueIndex + 1);
+        } else {
+            finishPrologue();
+        }
+    }
+});
+
 function loadSettings() {
     try {
         const saved = JSON.parse(window.localStorage.getItem('steelslug_settings') || 'null');
@@ -513,6 +620,8 @@ function closeSettings() {
         startTenseMusic();
     } else if (stateBeforeSettings === 'START' || stateBeforeSettings === 'OVER') {
         gameState = stateBeforeSettings;
+    } else if (stateBeforeSettings === 'PROLOGUE') {
+        gameState = 'PROLOGUE';
     }
 }
 
@@ -1905,4 +2014,5 @@ setupLevel(1, true);
 loadHighScore();
 loadSettings();
 updateMusicButton();
+showPrologueSlide(0);
 gameLoop();

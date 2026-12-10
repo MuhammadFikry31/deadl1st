@@ -52,7 +52,29 @@
 
             <canvas id="gameCanvas" width="800" height="450"></canvas>
 
-            <div id="overlay-screen" class="overlay">
+            <div id="prologue-screen" class="prologue-screen" role="dialog" aria-modal="true" aria-labelledby="prologue-title">
+                <div class="prologue-noise"></div>
+                <div class="prologue-copy">
+                    <div class="prologue-eyebrow" id="prologue-eyebrow">OPERASI GAGAL — 03:14 PAGI</div>
+                    <h2 id="prologue-title">DEKLARASI PERANG TERAKHIR</h2>
+                    <p id="prologue-text">Suara sirene telah menjadi lagu kematian di kota itu. Dr. Octolontol menghidupkan Proyek KHAOS dan menutup jalan keluar satu per satu.</p>
+                    <div class="prologue-objective" id="prologue-objective">
+                        <span>TUJUAN UTAMA</span>
+                        <strong>Tembus sepuluh sektor. Hancurkan mesin KHAOS.</strong>
+                    </div>
+                </div>
+                <div class="prologue-footer">
+                    <div id="prologue-progress" class="prologue-progress" aria-label="Progres prologue">
+                        <span class="active"></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="prologue-actions">
+                    <button id="prologue-skip-btn" class="prologue-secondary-btn" type="button">LEWATI</button>
+                        <button id="prologue-next-btn" class="prologue-next-btn" type="button">LANJUTKAN</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="overlay-screen" class="overlay hidden">
                 <h2 id="overlay-title">MISSION START!</h2>
                 <p id="overlay-subtitle">10 Level Perang • Hadapi Dr. Octolontol di Level 10!</p>
 

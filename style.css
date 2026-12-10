@@ -223,6 +223,153 @@ canvas {
     display: none;
 }
 
+.prologue-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 38px 44px 24px;
+    background:
+        linear-gradient(90deg, rgba(8, 12, 10, 0.96) 0%, rgba(8, 12, 10, 0.82) 58%, rgba(8, 12, 10, 0.25) 100%),
+        radial-gradient(circle at 78% 38%, #d35400 0%, #5d4037 15%, #263238 48%, #101412 100%);
+    text-align: left;
+}
+
+.prologue-screen.hidden {
+    display: none;
+}
+
+.prologue-noise {
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.12) 4px),
+        linear-gradient(118deg, transparent 0 55%, rgba(255, 87, 34, 0.22) 56%, transparent 57%);
+    animation: prologueFlicker 2.8s steps(2) infinite;
+}
+
+@keyframes prologueFlicker {
+    50% { opacity: 0.08; }
+}
+
+.prologue-copy {
+    position: relative;
+    z-index: 1;
+    width: 72%;
+}
+
+.prologue-eyebrow {
+    margin-bottom: 9px;
+    color: #ef5350;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.prologue-copy h2 {
+    margin: 0 0 14px;
+    color: #f1c40f;
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    font-size: 34px;
+    letter-spacing: 2px;
+    line-height: 1;
+    text-shadow: 4px 4px 0 #7f1d1d;
+}
+
+.prologue-copy p {
+    max-width: 520px;
+    min-height: 58px;
+    margin: 0;
+    color: #e6eee9;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.55;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.prologue-copy p.fade-in {
+    animation: prologueTextIn 0.45s ease-out;
+}
+
+@keyframes prologueTextIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.prologue-objective {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    margin-top: 14px;
+    padding: 8px 10px;
+    border-left: 4px solid #ef5350;
+    background: rgba(0, 0, 0, 0.48);
+}
+
+.prologue-objective span {
+    color: #ef5350;
+    font-size: 9px;
+    font-weight: bold;
+}
+
+.prologue-objective strong {
+    color: #69f0ae;
+    font-size: 11px;
+}
+
+.prologue-footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.prologue-progress {
+    display: flex;
+    gap: 7px;
+}
+
+.prologue-progress span {
+    width: 28px;
+    height: 4px;
+    background: #455a64;
+}
+
+.prologue-progress span.active {
+    background: #f1c40f;
+}
+
+.prologue-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.prologue-secondary-btn,
+.prologue-next-btn {
+    border: 2px solid #607d8b;
+    border-radius: 4px;
+    padding: 9px 14px;
+    background: #263238;
+    color: #cfd8dc;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.prologue-next-btn {
+    border-color: #f1c40f;
+    background: #c62828;
+    color: #fff;
+}
+
 .settings-panel {
     position: absolute;
     inset: 0;
