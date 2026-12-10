@@ -67,6 +67,15 @@ Prologue terdiri atas empat layar narasi:
 
 Pemain dapat menekan tombol **LANJUTKAN**, **MASUK KE MISI**, atau **LEWATI**. Tombol **Enter** dan panah kanan juga dapat digunakan untuk maju.
 
+### Pemilihan Perangkat
+
+Setelah prologue selesai, pemain memilih **PC / Laptop** atau **Handphone**.
+
+- Pilihan PC menggunakan keyboard dan kontrol lama.
+- Pilihan Handphone menampilkan analog sentuh dan tombol tembak, granat, heal, lompat, serta helikopter.
+- Tombol helikopter hanya muncul saat pemain berada dekat helikopter atau sedang mengendarainya.
+- Pilihan perangkat tersimpan pada `localStorage` sebagai `steelslug_device`.
+
 ---
 
 ## Kontrol
@@ -84,6 +93,14 @@ Pemain dapat menekan tombol **LANJUTKAN**, **MASUK KE MISI**, atau **LEWATI**. T
 | Serangan Katana | Otomatis saat menembak dengan musuh dalam jarak dekat |
 | Aktifkan / matikan musik | Tombol `♫ ON` / `♫ OFF` |
 | Membuka pengaturan | Tombol `⚙ SETTING` |
+
+### Kontrol Handphone
+
+- Analog kiri menggerakkan karakter ke kiri dan kanan.
+- Analog atas melompat; analog bawah melakukan guard pada mode darat.
+- Tombol tembak menembak atau menggunakan Katana otomatis saat musuh dekat.
+- Tombol granat, heal, dan lompat tersedia sebagai ikon sentuh.
+- Tombol Heli muncul saat helikopter dapat dinaiki dan berubah menjadi TURUN saat sedang dinaiki.
 
 Tidak ada mekanisme reload manual. Pistol mengisi ulang secara otomatis, sedangkan SMG memiliki kapasitas maksimum **40 peluru**.
 
@@ -133,6 +150,15 @@ Pada sistem saat ini, pistol memiliki isi otomatis. Saat peluru habis, magazenny
 ### Helikopter
 
 Helikopter muncul pada stage spesial. Pemain dapat mendekati helikopter dan menekan `E` untuk naik.
+
+Saat berada dekat helikopter, indikator `[E] NAIK HELI` tampil di atas arena. Saat menaiki helikopter, pemain masuk ke dalam kokpit dan karakter luar tidak lagi digambar.
+
+- Helikopter memiliki HP **420**, setara dengan tank baja.
+- Durasi maksimum penggunaan adalah **10 detik**.
+- Indikator atas helikopter menampilkan waktu tersisa, HP helikopter, dan tombol keluar.
+- Tembakan saat menaiki helikopter menggunakan **auto-aim** dan hanya aktif di dalam helikopter.
+- Helikopter otomatis meledak ketika waktu habis atau HP habis.
+- Ledakan helikopter dapat melukai pemain dan melemparkannya keluar dari kendaraan.
 
 Saat berada di dalam helikopter:
 

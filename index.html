@@ -51,9 +51,56 @@
             </div>
 
             <canvas id="gameCanvas" width="800" height="450"></canvas>
+            <div id="device-picker" class="device-picker hidden" role="dialog" aria-modal="true" aria-labelledby="device-picker-title">
+                <div class="device-picker-card">
+                    <span class="device-picker-eyebrow">PILIH PERANGKAT</span>
+                    <h2 id="device-picker-title">CARA MEMAINKAN</h2>
+                    <p>Kontrol otomatis akan disesuaikan agar berfungsi optimal pada perangkatmu.</p>
+                    <div class="device-picker-actions">
+                        <button id="device-pc" class="device-option" type="button">
+                            <span class="device-icon">⌨</span>
+                            <strong>PC / LAPTOP</strong>
+                            <small>Keyboard &amp; mouse</small>
+                        </button>
+                        <button id="device-phone" class="device-option" type="button">
+                            <span class="device-icon">▯</span>
+                            <strong>HANDPHONE</strong>
+                            <small>Analog &amp; tombol sentuh</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-controls" class="mobile-controls hidden" aria-label="Kontrol sentuh">
+                <div id="mobile-analog" class="mobile-analog">
+                    <div id="mobile-analog-knob" class="mobile-analog-knob"></div>
+                </div>
+                <div class="mobile-action-grid">
+                    <button id="mobile-heli" class="mobile-action mobile-heli hidden" type="button" aria-label="Naik atau turun helikopter">HELI</button>
+                    <button id="mobile-heal" class="mobile-action mobile-heal" type="button" aria-label="Healing">✚<small>HEAL</small></button>
+                    <button id="mobile-grenade" class="mobile-action mobile-grenade" type="button" aria-label="Granat">●<small>GREN</small></button>
+                    <button id="mobile-shoot" class="mobile-action mobile-shoot" type="button" aria-label="Tembak">◎<small>TEMBAK</small></button>
+                    <button id="mobile-jump" class="mobile-action mobile-jump" type="button" aria-label="Lompat">▲<small>JUMP</small></button>
+                </div>
+            </div>
+            <div id="helicopter-indicator" class="helicopter-indicator hidden">
+                <div class="heli-indicator-top">
+                    <span id="heli-mode-label">HELIKOPTER</span>
+                    <strong id="heli-time">10.0</strong>
+                </div>
+                <div class="heli-bars">
+                    <div class="heli-hp-track"><div id="heli-hp-bar" class="heli-hp-bar"></div></div>
+                    <div class="heli-time-track"><div id="heli-time-bar" class="heli-time-bar"></div></div>
+                </div>
+                <div id="heli-action-label" class="heli-action-label">[E] TURUN HELI</div>
+            </div>
 
             <div id="prologue-screen" class="prologue-screen" role="dialog" aria-modal="true" aria-labelledby="prologue-title">
                 <div class="prologue-noise"></div>
+                <div class="prologue-character" aria-hidden="true">
+                    <div class="prologue-head"></div>
+                    <div class="prologue-body"></div>
+                    <div class="prologue-rifle"></div>
+                </div>
                 <div class="prologue-copy">
                     <div class="prologue-eyebrow" id="prologue-eyebrow">OPERASI GAGAL — 03:14 PAGI</div>
                     <h2 id="prologue-title">DEKLARASI PERANG TERAKHIR</h2>

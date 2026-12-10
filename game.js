@@ -9,6 +9,23 @@ const weaponEl = document.getElementById('weapon');
 const hpBarEl = document.getElementById('hp-bar');
 const guardBarEl = document.getElementById('guard-bar');
 const healingInfoEl = document.getElementById('healing-info');
+const helicopterIndicator = document.getElementById('helicopter-indicator');
+const heliModeLabel = document.getElementById('heli-mode-label');
+const heliTime = document.getElementById('heli-time');
+const heliHpBar = document.getElementById('heli-hp-bar');
+const heliTimeBar = document.getElementById('heli-time-bar');
+const heliActionLabel = document.getElementById('heli-action-label');
+const devicePicker = document.getElementById('device-picker');
+const devicePcBtn = document.getElementById('device-pc');
+const devicePhoneBtn = document.getElementById('device-phone');
+const mobileControls = document.getElementById('mobile-controls');
+const mobileAnalog = document.getElementById('mobile-analog');
+const mobileAnalogKnob = document.getElementById('mobile-analog-knob');
+const mobileShoot = document.getElementById('mobile-shoot');
+const mobileGrenade = document.getElementById('mobile-grenade');
+const mobileHeal = document.getElementById('mobile-heal');
+const mobileJump = document.getElementById('mobile-jump');
+const mobileHeli = document.getElementById('mobile-heli');
 const overlay = document.getElementById('overlay-screen');
 const overlayTitle = document.getElementById('overlay-title');
 const overlaySubtitle = document.getElementById('overlay-subtitle');
@@ -297,11 +314,12 @@ const DEFAULT_KEYBINDS = {
 };
 
 let keybinds = { ...DEFAULT_KEYBINDS };
+let deviceMode = 'PC';
 
 const PROLOGUE_SLIDES = [
     {
         eyebrow: 'OPERASI GAGAL — 03:14 PAGI',
-        title: 'KOTA TANPA ESAOK',
+        title: 'KOTA TANPA ESOK',
         text: 'Setelah serangan mendadak, wilayah pesisir berubah menjadi zona terlarang. Sinyal militer hilang satu per satu, dan satu-satunya pesan yang tersisa berisi nama yang sama: OCTOLONTOL.',
         objective: 'Selamatkan sisa pasukan yang terjebak di jalur evakuasi.',
         objectiveLabel: 'TUJUAN SEKARANG'
@@ -546,8 +564,9 @@ function showPrologueSlide(index) {
 
 function finishPrologue() {
     if (prologueScreen) prologueScreen.classList.add('hidden');
-    if (overlay) overlay.classList.remove('hidden');
     gameState = 'START';
+    if (overlay) overlay.classList.add('hidden');
+    if (devicePicker) devicePicker.classList.remove('hidden');
     if (overlayTitle) {
         overlayTitle.textContent = 'MISSION START!';
         overlayTitle.style.color = '#f1c40f';
@@ -570,6 +589,35 @@ if (prologueNextBtn) {
 
 if (prologueSkipBtn) {
     prologueSkipBtn.addEventListener('click', finishPrologue);
+}
+
+function setDeviceMode(mode) {
+    deviceMode = mode === 'PHONE' ? 'PHONE' : 'PC';
+    try {
+        window.localStorage.setItem('steelslug_device', deviceMode);
+    } catch (_) {}
+    if (devicePicker) devicePicker.classList.add('hidden');
+    document.body.classList.toggle('mobile-mode', deviceMode === 'PHONE');
+    if (mobileControls) {
+        mobileControls.classList.toggle('hidden', deviceMode !== 'PHONE');
+    }
+    if (overlay) overlay.classList.remove('hidden');
+    if (overlayTitle) {
+        overlayTitle.textContent = 'MISSION START!';
+        overlayTitle.style.color = '#f1c40f';
+    }
+    if (overlaySubtitle) {
+        overlaySubtitle.textContent = deviceMode === 'PHONE'
+            ? 'Kontrol sentuh aktif • Hadapi Dr. Octolontol!'
+            : '10 Level Perang • Hadapi Dr. Octolontol di Level 10!';
+    }
+}
+
+if (devicePcBtn) {
+    devicePcBtn.addEventListener('click', () => setDeviceMode('PC'));
+}
+if (devicePhoneBtn) {
+    devicePhoneBtn.addEventListener('click', () => setDeviceMode('PHONE'));
 }
 
 window.addEventListener('keydown', event => {
@@ -675,6 +723,144 @@ keybindButtons.forEach(button => {
         if (keybindStatus) keybindStatus.textContent = `Tekan tombol baru untuk ${button.dataset.action}.`;
     });
 });
+
+function setTouchActionHeld(code, held) {
+    keys[code] = held;
+}
+
+function bindHoldButton(element, code) {
+    if (!element) return;
+    element.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        element.setPointerCapture?.(event.pointerId);
+        setTouchActionHeld(code, true);
+    });
+    const release = event => {
+        if (event) event.prevent.preventDefault();
+        setTouchActionHeld(code, false);
+    };
+    element.addEventListener('pointerup', release);
+    element.addEventListener('pointercancel', release);
+    element.addEventListener('pointerleave', release);
+}
+
+if (mobileShoot) {
+    mobileShoot.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        mobileShoot.setPointerCapture?.(event.pointerId);
+        setTouchActionHeld(keybinds.shoot, true);
+    });
+    const releaseShoot = event => {
+        if (event) event.preventDefault();
+        setTouchActionHeld(keybinds.shoot, false);
+    };
+    mobileShoot.addEventListener('pointerup', releaseShoot);
+    mobileShoot.addEventListener('pointercancel', releaseShoot);
+}
+if (mobileGrenade) {
+    mobileGrenade.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        mobileGrenade.setPointerCapture?.(event.pointerId);
+        setTouchActionHeld(keybinds.grenade, true);
+    });
+    const releaseGrenade = event => {
+        if (event) event.preventDefault();
+        setTouchActionHeld(keybinds.grenade, false);
+    };
+    mobileGrenade.addEventListener('pointerup', releaseGrenade);
+    mobileGrenade.addEventListener('pointercancel', releaseGrenade);
+}
+if (mobileJump) {
+    mobileJump.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        const code = keybinds.jump;
+        if (!keys[code]) jumpJustPressed = true;
+        keys[code] = true;
+        jumpHeld = true;
+    });
+    const releaseJump = event => {
+        if (event) event.preventDefault();
+        keys[keybinds.jump] = false;
+        jumpHeld = keys['ArrowUp'] || false;
+    };
+    mobileJump.addEventListener('pointerup', releaseJump);
+    mobileJump.addEventListener('pointercancel', releaseJump);
+}
+if (mobileHeal) {
+    mobileHeal.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        healJustPressed = true;
+    });
+}
+if (mobileHeli) {
+    mobileHeli.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        mountJustPressed = true;
+    });
+}
+
+if (mobileAnalog) {
+    let analogPointerId = null;
+    let analogVerticalState = '';
+    const updateAnalog = event => {
+        const rect = mobileAnalog.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        let dx = event.clientX - centerX;
+        let dy = event.clientY - centerY;
+        const maxDistance = rect.width * 0.31;
+        const distance = Math.hypot(dx, dy);
+        if (distance > maxDistance) {
+            dx = dx / distance * maxDistance;
+            dy = dy / distance * maxDistance;
+        }
+        if (mobileAnalogKnob) {
+            mobileAnalogKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
+        keys[keybinds.left] = dx < -12;
+        keys['ArrowLeft'] = dx < -12;
+        keys[keybinds.right] = dx > 12;
+        keys['ArrowRight'] = dx > 12;
+        if (player.inHelicopter) {
+            keys['ArrowUp'] = dy < -12;
+            keys['ArrowDown'] = dy > 12;
+        } else {
+            const nextVerticalState = dy < -12 ? 'UP' : dy > 12 ? 'DOWN' : '';
+            if (nextVerticalState === 'UP' && analogVerticalState !== 'UP') {
+                jumpJustPressed = true;
+            }
+            if (nextVerticalState === 'DOWN' && analogVerticalState !== 'DOWN') {
+                guardJustPressed = true;
+            }
+            keys['ArrowUp'] = nextVerticalState === 'UP';
+            keys['ArrowDown'] = nextVerticalState === 'DOWN';
+            analogVerticalState = nextVerticalState;
+        }
+    };
+    const releaseAnalog = event => {
+        if (event && analogPointerId !== null && event.pointerId !== analogPointerId) return;
+        analogPointerId = null;
+        if (mobileAnalogKnob) mobileAnalogKnob.style.transform = 'translate(0, 0)';
+        keys[keybinds.left] = false;
+        keys[keybinds.right] = false;
+        keys['ArrowLeft'] = false;
+        keys['ArrowRight'] = false;
+        keys['ArrowUp'] = false;
+        keys['ArrowDown'] = false;
+        analogVerticalState = '';
+    };
+    mobileAnalog.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        analogPointerId = event.pointerId;
+        mobileAnalog.setPointerCapture?.(event.pointerId);
+        updateAnalog(event);
+    });
+    mobileAnalog.addEventListener('pointermove', event => {
+        if (event.pointerId === analogPointerId) updateAnalog(event);
+    });
+    mobileAnalog.addEventListener('pointerup', releaseAnalog);
+    mobileAnalog.addEventListener('pointercancel', releaseAnalog);
+}
 
 if (resetSettingsBtn) {
     resetSettingsBtn.addEventListener('click', () => {
@@ -864,7 +1050,12 @@ function setupLevel(levelNum, resetRunStats = false) {
             vx: 0,
             vy: 0,
             rotor: 0,
-            occupied: false
+            occupied: false,
+            hp: 420,
+            maxHp: 420,
+            timer: 600,
+            maxTimer: 600,
+            destroyed: false
         };
         addFloatingText(player.x + 20, player.y - 46, `EVENT SPESIAL: ${currentSpecialEvent}!`, '#00e5ff');
     }
@@ -944,6 +1135,40 @@ function startTimerLoop() {
             if (timeLeft <= 0) endGame(false, 'WAKTU HABIS!');
         }
     }, 1000);
+}
+
+function updateHelicopterIndicator() {
+    if (!helicopterIndicator) return;
+
+    if (!helicopter || helicopter.destroyed) {
+        helicopterIndicator.classList.add('hidden');
+        if (mobileHeli) mobileHeli.classList.add('hidden');
+        return;
+    }
+
+    const isNear = Math.abs((player.x + player.w / 2) - (helicopter.x + helicopter.w / 2)) < 110;
+    if (!player.inHelicopter && !isNear) {
+        helicopterIndicator.classList.add('hidden');
+        if (mobileHeli) mobileHeli.classList.add('hidden');
+        return;
+    }
+
+    helicopterIndicator.classList.remove('hidden');
+    if (mobileHeli) {
+        mobileHeli.classList.remove('hidden');
+        mobileHeli.textContent = player.inHelicopter ? 'TURUN\nHELI' : 'NAIK\nHELI';
+    }
+    const seconds = Math.max(0, helicopter.timer / 60);
+    if (heliTime) heliTime.textContent = seconds.toFixed(1);
+    if (heliHpBar) heliHpBar.style.width = `${Math.max(0, helicopter.hp / helicopter.maxHp * 100)}%`;
+    if (heliTimeBar) heliTimeBar.style.width = `${Math.max(0, helicopter.timer / helicopter.maxTimer * 100)}%`;
+    if (heliModeLabel) heliModeLabel.textContent = player.inHelicopter ? 'HELI ONLINE • AUTO AIM' : 'TEKAN UNTUK NAIK';
+    if (heliActionLabel) {
+        heliActionLabel.textContent = player.inHelicopter
+            ? `[${formatKeyCode(keybinds.helicopter)}] TURUN HELI`
+            : `[${formatKeyCode(keybinds.helicopter)}] NAIK HELI`;
+    }
+    helicopterIndicator.classList.toggle('danger', seconds <= 3 || helicopter.hp / helicopter.maxHp <= 0.25);
 }
 
 function updateHUD() {
@@ -1054,6 +1279,29 @@ function getNearbyKatanaTarget() {
     return null;
 }
 
+function getHelicopterAutoAimTarget() {
+    const originX = helicopter ? helicopter.x + helicopter.w * 0.68 : player.x;
+    const originY = helicopter ? helicopter.y + helicopter.h * 0.62 : player.y;
+    let nearest = null;
+    let nearestDistance = Infinity;
+
+    const consider = (x, y, target) => {
+        const distance = Math.hypot(x - originX, y - originY);
+        if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearest = { x, y, target };
+        }
+    };
+
+    enemies.forEach(enemy => {
+        consider(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2, enemy);
+    });
+    if (miniBoss && miniBoss.hp > 0) consider(miniBoss.x + miniBoss.w / 2, miniBoss.y + miniBoss.h / 2, miniBoss);
+    if (octolontol && octolontol.hp > 0) consider(octolontol.x + octolontol.w / 2, octolontol.y + octolontol.h / 2, octolontol);
+
+    return nearest;
+}
+
 function performKatanaAttack(target) {
     player.katanaCooldown = KATANA_COOLDOWN;
     player.katanaTimer = 16;
@@ -1157,6 +1405,7 @@ function update() {
             player.y = GROUND_Y - player.h;
             player.vy = 0;
             addFloatingText(player.x, player.y - 20, 'DI TURUNKAN', '#81d4fa');
+            updateHelicopterIndicator();
         } else if (helicopter) {
             const distance = Math.abs((player.x + player.w / 2) - (helicopter.x + helicopter.w / 2));
             if (distance < 110) {
@@ -1166,6 +1415,7 @@ function update() {
                 player.vy = 0;
                 playSound('powerup');
                 addFloatingText(player.x, player.y - 24, 'HELIKOPTER ONLINE!', '#69f0ae');
+                updateHelicopterIndicator();
             }
         }
     }
@@ -1260,22 +1510,55 @@ function update() {
     if (player.katanaCooldown > 0) player.katanaCooldown--;
     if (player.katanaTimer > 0) player.katanaTimer--;
 
+    if (player.inHelicopter && helicopter && !helicopter.destroyed) {
+        helicopter.timer--;
+        if (helicopter.timer <= 0) {
+            explodeHelicopter();
+        } else {
+            updateHelicopterIndicator();
+        }
+    } else {
+        updateHelicopterIndicator();
+    }
+
     const shootHeld = keys[keybinds.shoot] || keys['Space'];
     let katanaTriggered = false;
-    if (shootHeld && player.katanaCooldown <= 0 && !player.isGuarding) {
+    if (!player.inHelicopter && shootHeld && player.katanaCooldown <= 0 && !player.isGuarding) {
         const nearbyTarget = getNearbyKatanaTarget();
         if (nearbyTarget) {
             performKatanaAttack(nearbyTarget);
             katanaTriggered = true;
         }
     }
-    if (shootHeld && !katanaTriggered && player.katanaCooldown > 0) {
+    if (!player.inHelicopter && shootHeld && !katanaTriggered && player.katanaCooldown > 0) {
         if (getNearbyKatanaTarget()) {
             player.shootCooldown = 8;
         }
     }
     if (!katanaTriggered && shootHeld && player.shootCooldown <= 0 && !player.isGuarding) {
-        if (player.weapon === 'HEAVY') {
+        if (player.inHelicopter && helicopter) {
+            const target = getHelicopterAutoAimTarget();
+            if (target) {
+                playSound('heavy');
+                player.muzzleFlash = 3;
+                const originX = helicopter.x + helicopter.w * 0.68;
+                const originY = helicopter.y + helicopter.h * 0.62;
+                const angle = Math.atan2(target.y - originY, target.x - originX);
+                bullets.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * 15,
+                    vy: Math.sin(angle) * 15,
+                    fromPlayer: true,
+                    damage: 24,
+                    isHeavy: true
+                });
+                player.facing = target.x >= player.x ? 1 : -1;
+                player.shootCooldown = 7;
+            } else {
+                player.shootCooldown = 12;
+            }
+        } else if (player.weapon === 'HEAVY') {
             playSound('heavy');
             player.muzzleFlash = 3;
             const gunTipX = player.facing === 1 ? player.x + player.w + 10 : player.x - 24;
@@ -1385,6 +1668,10 @@ function update() {
             }
 
             if (hit) bullets.splice(i, 1);
+        } else if (player.inHelicopter && helicopter && b.x > helicopter.x && b.x < helicopter.x + helicopter.w && b.y > helicopter.y && b.y < helicopter.y + helicopter.h) {
+            const baseDmg = b.dmg || (b.isCannon ? 24 : 14);
+            damageHelicopter(Math.max(8, Math.round(baseDmg * cfg.enemyDmgMult)));
+            bullets.splice(i, 1);
         } else if (b.x > player.x && b.x < player.x + player.w && b.y > player.y && b.y < player.y + player.h) {
             const baseDmg = b.dmg || (b.isCannon ? 24 : 14);
             const scaledDmg = Math.max(5, Math.round(baseDmg * cfg.enemyDmgMult));
@@ -1614,6 +1901,34 @@ function update() {
     }
 
     if (screenShake > 0) screenShake *= 0.85;
+}
+
+function explodeHelicopter() {
+    if (!helicopter || helicopter.destroyed) return;
+    helicopter.destroyed = true;
+    helicopter.occupied = false;
+    createExplosion(helicopter.x + helicopter.w / 2, helicopter.y + helicopter.h / 2, 70, 2);
+    player.inHelicopter = false;
+    player.x = helicopter.x + helicopter.w + 8;
+    player.y = GROUND_Y - player.h;
+    player.vy = -8;
+    player.invuln = 90;
+    damagePlayer(35);
+    addFloatingText(player.x, player.y - 30, 'HELI MELEDAK!', '#ef5350');
+    updateHelicopterIndicator();
+}
+
+function damageHelicopter(dmg) {
+    if (!helicopter || helicopter.destroyed || !player.inHelicopter) return;
+    helicopter.hp -= dmg;
+    screenShake = 5;
+    playSound('block');
+    if (helicopter.hp <= 0) {
+        helicopter.hp = 0;
+        explodeHelicopter();
+    } else {
+        updateHelicopterIndicator();
+    }
 }
 
 function damagePlayer(dmg) {
@@ -1890,7 +2205,7 @@ function draw() {
         ctx.fillText(c.type === 'H' ? 'H' : (c.type === 'HEAL' ? 'M' : '+'), c.x + 10, c.y + 21);
     });
 
-    if (helicopter) {
+    if (helicopter && !helicopter.destroyed) {
         helicopter.rotor += 0.8;
         ctx.save();
         ctx.translate(helicopter.x, helicopter.y);
@@ -1919,6 +2234,20 @@ function draw() {
         ctx.moveTo(2 + Math.sin(helicopter.rotor) * 34, 5);
         ctx.lineTo(128 - Math.sin(helicopter.rotor) * 34, 5);
         ctx.stroke();
+        if (helicopter.occupied) {
+            ctx.fillStyle = '#d7a76f';
+            ctx.beginPath();
+            ctx.arc(54, 20, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#263238';
+            ctx.fillRect(47, 26, 14, 10);
+            ctx.fillStyle = '#111';
+            ctx.fillRect(58, 23, 24, 4);
+        } else {
+            ctx.fillStyle = '#69f0ae';
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText(`[${formatKeyCode(keybinds.helicopter)}] NAIK`, 38, -12);
+        }
         ctx.restore();
     }
 
@@ -1977,7 +2306,9 @@ function draw() {
         ctx.fillRect(p.x, p.y, p.size, p.size);
     });
 
-    drawHero(player);
+    if (!player.inHelicopter) {
+        drawHero(player);
+    }
 
     floatingTexts.forEach(ft => {
         ctx.save();
